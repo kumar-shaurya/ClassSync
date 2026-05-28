@@ -41,6 +41,10 @@ const videoGrid = document.getElementById('video-grid');
 const currentRoomText = document.getElementById('current-room');
 const displayClassNameText = document.getElementById('display-class-name');
 
+const chatMessages = document.getElementById('chat-messages');
+const chatInput = document.getElementById('chat-input');
+const btnSendChat = document.getElementById('btn-send-chat');
+
 // ==========================================
 // 3. UI NAVIGATION LOGIC
 // ==========================================
@@ -221,6 +225,11 @@ async function joinCall() {
             videoElement.remove();
         }
     });
+
+    // Handle incoming chat messages
+    socket.on('chat-message', (data) => {
+        appendMessage(data.senderName, data.message, data.timestamp, false);
+    });
 }
 
 // ==========================================
@@ -269,4 +278,41 @@ function createPeerConnection(targetId, targetName) {
 // Full page teardown and stream termination on termination click
 document.getElementById('btn-leave').addEventListener('click', () => {
     window.location.reload();
+});
+
+// ==========================================
+// 8. TEXT CHAT LOGIC
+// ==========================================
+function appendMessage(sender, text, time, isSelf) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `flex flex-col max-w-[90%] ${isSelf ? 'self-end items-end' : 'self-start items-start'}`;
+    
+    msgDiv.innerHTML = `
+        <span class="text-xs text-gray-400 mb-1">${sender} • ${time}</span>
+        <div class="px-3 py-2 rounded-lg ${isSelf ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-200'}">
+            ${text}
+        </div>
+    `;
+    chatMessages.appendChild(msgDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight; // Auto-scroll to bottom
+}
+
+function sendChatMessage() {
+    const text = chatInput.value.trim();
+    if (!text || !socket) return;
+
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    
+    // Show locally
+    appendMessage("You", text, timestamp, true);
+    
+    // Send to signaling server
+    socket.emit('chat-message', { message: text });
+    
+    chatInput.value = '';
+}
+
+btnSendChat.addEventListener('click', sendChatMessage);
+chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendChatMessage();
 });

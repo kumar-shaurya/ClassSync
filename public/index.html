@@ -43,19 +43,34 @@
         </div>
     </div>
 
-    <div id="call-screen" class="hidden flex-col h-full p-4">
-        <div class="flex justify-between items-center mb-4 bg-gray-800 p-4 rounded-lg shadow">
-            <div>
-                <h2 class="text-xl font-bold"><span id="display-class-name" class="text-white"></span></h2>
-                <p class="text-sm text-gray-400">Room Code: <span id="current-room" class="text-blue-400 font-mono font-bold tracking-wider"></span></p>
-            </div>
-            <button id="btn-leave" class="bg-red-600 hover:bg-red-500 px-6 py-2 rounded font-semibold shadow transition">Leave</button>
-        </div>
+    <div id="call-screen" class="hidden h-full p-4 gap-4 flex-col md:flex-row">
         
-        <div id="video-grid" class="flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 auto-rows-max overflow-y-auto">
-            <div class="relative bg-gray-800 rounded-lg overflow-hidden border border-gray-700 flex flex-col h-64 shadow-lg">
-                <video id="local-video" autoplay muted playsinline class="w-full h-full object-cover"></video>
-                <span class="absolute bottom-2 left-2 bg-black/60 px-2 py-1 rounded text-sm font-semibold backdrop-blur-sm">You</span>
+        <div class="flex-1 flex flex-col min-w-0">
+            <div class="flex justify-between items-center mb-4 bg-gray-800 p-4 rounded-lg shadow shrink-0">
+                <div>
+                    <h2 class="text-xl font-bold"><span id="display-class-name" class="text-white"></span></h2>
+                    <p class="text-sm text-gray-400">Room Code: <span id="current-room" class="text-blue-400 font-mono font-bold tracking-wider"></span></p>
+                </div>
+                <button id="btn-leave" class="bg-red-600 hover:bg-red-500 px-6 py-2 rounded font-semibold shadow transition">Leave</button>
+            </div>
+            
+            <div id="video-grid" class="flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 auto-rows-max overflow-y-auto">
+                <div class="relative bg-gray-800 rounded-lg overflow-hidden border border-gray-700 flex flex-col h-64 shadow-lg">
+                    <video id="local-video" autoplay muted playsinline class="w-full h-full object-cover"></video>
+                    <span class="absolute bottom-2 left-2 bg-black/60 px-2 py-1 rounded text-sm font-semibold backdrop-blur-sm">You</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full md:w-80 bg-gray-800 rounded-lg shadow-lg flex flex-col shrink-0 h-96 md:h-full border border-gray-700">
+            <div class="p-4 bg-gray-900 border-b border-gray-700 rounded-t-lg">
+                <h3 class="font-bold text-white">Class Chat</h3>
+            </div>
+            <div id="chat-messages" class="flex-1 p-4 overflow-y-auto flex flex-col gap-3">
+                </div>
+            <div class="p-3 border-t border-gray-700 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Type a message..." class="flex-1 bg-gray-700 text-white rounded p-2 outline-none border border-transparent focus:border-blue-400">
+                <button id="btn-send-chat" class="bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded font-semibold transition">Send</button>
             </div>
         </div>
     </div>

@@ -59,6 +59,16 @@ io.on('connection', (socket) => {
     socket.on('answer', payload => io.to(payload.target).emit('answer', { answererId: socket.id, sdp: payload.sdp }));
     socket.on('ice-candidate', payload => io.to(payload.target).emit('ice-candidate', { senderId: socket.id, candidate: payload.candidate }));
 
+    // NEW: Chat Message Relay
+    socket.on('chat-message', (data) => {
+        socket.to(socket.roomCode).emit('chat-message', {
+            senderId: socket.id,
+            senderName: socket.userName,
+            message: data.message,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+    });
+
     socket.on('disconnect', () => {
         if (socket.roomCode) socket.to(socket.roomCode).emit('user-left', { userId: socket.id });
     });
