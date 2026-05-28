@@ -69,6 +69,17 @@ io.on('connection', (socket) => {
         });
     });
 
+    // NEW: File Sharing Relay
+    socket.on('file-share', (data) => {
+        socket.to(socket.roomCode).emit('file-share', {
+            senderId: socket.id,
+            senderName: socket.userName,
+            fileName: data.fileName,
+            fileData: data.fileData,
+            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+    });
+
     socket.on('disconnect', () => {
         if (socket.roomCode) socket.to(socket.roomCode).emit('user-left', { userId: socket.id });
     });

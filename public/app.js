@@ -45,6 +45,9 @@ const chatMessages = document.getElementById('chat-messages');
 const chatInput = document.getElementById('chat-input');
 const btnSendChat = document.getElementById('btn-send-chat');
 
+const fileInput = document.getElementById('file-input');
+const btnAttach = document.getElementById('btn-attach');
+
 // ==========================================
 // 3. UI NAVIGATION LOGIC
 // ==========================================
@@ -230,6 +233,11 @@ async function joinCall() {
     socket.on('chat-message', (data) => {
         appendMessage(data.senderName, data.message, data.timestamp, false);
     });
+
+    // Handle incoming file drops
+    socket.on('file-share', (data) => {
+        appendFileMessage(data.senderName, data.fileName, data.fileData, data.timestamp, false);
+    });
 }
 
 // ==========================================
@@ -311,6 +319,48 @@ function sendChatMessage() {
     
     chatInput.value = '';
 }
+
+function appendFileMessage(sender, fileName, fileData, time, isSelf) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `flex flex-col max-w-[90%] ${isSelf ? 'self-end items-end' : 'self-start items-start'}`;
+    
+    msgDiv.innerHTML = `
+        <span class="text-xs text-gray-400 mb-1">${sender} • ${time}</span>
+        <div class="px-3 py-2 rounded-lg ${isSelf ? 'bg-blue-700 text-white' : 'bg-gray-600 text-gray-200'} flex items-center gap-2">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            <a href="${fileData}" download="${fileName}" class="underline truncate max-w-[150px] hover:text-blue-300" title="${fileName}">${fileName}</a>
+        </div>
+    `;
+    chatMessages.appendChild(msgDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Trigger hidden file input
+btnAttach.addEventListener('click', () => fileInput.click());
+
+// Handle file conversion and broadcast
+fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Free tier memory protection (5MB cap)
+    if (file.size > 5 * 1024 * 1024) {
+        alert("File size exceeds 5MB limit for this deployment.");
+        fileInput.value = '';
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+        const base64Data = reader.result;
+        const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        appendFileMessage("You", file.name, base64Data, timestamp, true);
+        socket.emit('file-share', { fileName: file.name, fileData: base64Data });
+    };
+    reader.readAsDataURL(file);
+    fileInput.value = ''; // Reset input
+});
 
 btnSendChat.addEventListener('click', sendChatMessage);
 chatInput.addEventListener('keypress', (e) => {
