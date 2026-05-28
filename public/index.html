@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassSync</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+</head>
+<body class="bg-gray-900 text-white h-screen flex flex-col font-sans">
+
+    <div id="selection-screen" class="flex-1 flex flex-col items-center justify-center gap-6">
+        <h1 class="text-4xl font-bold text-blue-400">ClassSync</h1>
+        <div class="flex gap-4">
+            <button id="show-create" class="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded font-semibold transition shadow-lg">Create a Class</button>
+            <button id="show-join" class="bg-green-600 hover:bg-green-500 px-6 py-3 rounded font-semibold transition shadow-lg">Join a Class</button>
+        </div>
+    </div>
+
+    <div id="create-screen" class="hidden flex-1 flex items-center justify-center">
+        <div class="bg-gray-800 p-8 rounded-lg shadow-xl w-96 flex flex-col gap-4 relative">
+            <button class="btn-back absolute top-4 left-4 text-gray-400 hover:text-white text-sm font-bold">&larr; Back</button>
+            <h2 class="text-2xl font-bold text-center text-blue-400 mt-4">Create Class</h2>
+            
+            <input type="text" id="create-username" placeholder="Your Name" class="p-3 rounded bg-gray-700 text-white outline-none border border-gray-600 focus:border-blue-400">
+            <input type="text" id="class-name" placeholder="Class Name (e.g. IoT 101)" class="p-3 rounded bg-gray-700 text-white outline-none border border-gray-600 focus:border-blue-400">
+            
+            <button id="btn-create" class="bg-blue-600 hover:bg-blue-500 p-3 rounded font-semibold transition mt-2">Generate Room & Join</button>
+            <p id="create-error" class="text-red-400 text-sm text-center hidden"></p>
+        </div>
+    </div>
+
+    <div id="join-screen" class="hidden flex-1 flex items-center justify-center">
+        <div class="bg-gray-800 p-8 rounded-lg shadow-xl w-96 flex flex-col gap-4 relative">
+            <button class="btn-back absolute top-4 left-4 text-gray-400 hover:text-white text-sm font-bold">&larr; Back</button>
+            <h2 class="text-2xl font-bold text-center text-green-400 mt-4">Join Class</h2>
+            
+            <input type="text" id="join-username" placeholder="Your Name" class="p-3 rounded bg-gray-700 text-white outline-none border border-gray-600 focus:border-green-400">
+            <input type="text" id="join-room-code" placeholder="Room Code" class="p-3 rounded bg-gray-700 text-white outline-none border border-gray-600 focus:border-green-400 uppercase">
+            
+            <button id="btn-join" class="bg-green-600 hover:bg-green-500 p-3 rounded font-semibold transition mt-2">Join Room</button>
+            <p id="join-error" class="text-red-400 text-sm text-center hidden"></p>
+        </div>
+    </div>
+
+    <div id="call-screen" class="hidden flex-col h-full p-4">
+        <div class="flex justify-between items-center mb-4 bg-gray-800 p-4 rounded-lg shadow">
+            <div>
+                <h2 class="text-xl font-bold"><span id="display-class-name" class="text-white"></span></h2>
+                <p class="text-sm text-gray-400">Room Code: <span id="current-room" class="text-blue-400 font-mono font-bold tracking-wider"></span></p>
+            </div>
+            <button id="btn-leave" class="bg-red-600 hover:bg-red-500 px-6 py-2 rounded font-semibold shadow transition">Leave</button>
+        </div>
+        
+        <div id="video-grid" class="flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 auto-rows-max overflow-y-auto">
+            <div class="relative bg-gray-800 rounded-lg overflow-hidden border border-gray-700 flex flex-col h-64 shadow-lg">
+                <video id="local-video" autoplay muted playsinline class="w-full h-full object-cover"></video>
+                <span class="absolute bottom-2 left-2 bg-black/60 px-2 py-1 rounded text-sm font-semibold backdrop-blur-sm">You</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
